@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Sign in to Rapportly</title>
+<meta name="theme-color" content="#1C2230">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/rapportly/icon-32.png">
+<link rel="apple-touch-icon" href="/assets/rapportly/icon-180.png">
+<style>
+  /* The sign-in step lives in the app, not here: this page only hands the link to Rapportly when the person taps.
+     Email scanners that open links never tap, so they cannot use the link up. Nothing is sent anywhere from this page. */
+  html, body { margin: 0; background: #1C2230; color: #FFFFFF; font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 420px; margin: 0 auto; padding: 72px 24px 40px; display: flex; flex-direction: column; gap: 18px; }
+  img { width: 64px; height: 64px; border-radius: 16px; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 800; }
+  p { margin: 0; color: rgba(255,255,255,0.82); }
+  .btn { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: 28px; background: #E8915C; color: #3A1F0E;
+    font-size: 18px; font-weight: 700; text-decoration: none; }
+  .note { font-size: 15px; color: rgba(255,255,255,0.7); }
+  .bad { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/assets/rapportly/icon-180.png" alt="" width="64" height="64">
+  <div id="ok">
+    <h1>Open Rapportly to sign in</h1>
+    <p style="margin-top: 10px">Tap the button on the iPhone where Rapportly is installed.</p>
+  </div>
+  <a id="open" class="btn" href="rapportly://auth/callback">Open Rapportly</a>
+  <p class="note">On a different device? Open Rapportly on your iPhone and type the 6-digit code from the same email.</p>
+  <div id="bad" class="bad">
+    <h1>This link is not complete</h1>
+    <p style="margin-top: 10px">Open Rapportly and type the 6-digit code from the email, or ask for a new one.</p>
+  </div>
+</main>
+<script>
+  (function () {
+    var h = new URLSearchParams(location.hash.slice(1));
+    var t = h.get('token_hash');
+    var type = h.get('type') || 'email';
+    if (!t || !/^[A-Za-z0-9_-]{8,200}$/.test(t) || ['email', 'magiclink', 'signup'].indexOf(type) < 0) {
+      document.getElementById('ok').style.display = 'none';
+      document.getElementById('open').style.display = 'none';
+      document.getElementById('bad').style.display = 'block';
+      return;
+    }
+    document.getElementById('open').href = 'rapportly://auth/callback?token_hash=' + encodeURIComponent(t) + '&type=email';
+    history.replaceState(null, '', location.pathname);   // the link is not left in the address bar or history
+  })();
+</script>
+</body>
+</html>
